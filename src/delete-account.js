@@ -4,13 +4,12 @@
 //   1. { mobile, reason }       → sends a 6-digit OTP by SMS and WhatsApp, valid for 10 minutes
 //   2. { mobile, reason, otp }  → checks the OTP, then requests deletion of the account for that mobile
 //
-// Fill in both URLs (full URL including /api/v1/mobile/requestAccountDelete). The live site
-// (rapsap.com / www.rapsap.com) uses production; everything else (localhost, Azure preview
-// environments) uses staging. Both APIs must allow CORS from those origins. While a URL is empty,
-// sending the OTP fails and the page shows the fallback asking the user to email care@rapsap.com.
+// The live site (rapsap.com / www.rapsap.com) uses production; everything else (localhost, Azure
+// preview environments) uses staging. Both APIs must allow CORS from those origins. If a call fails
+// outright, the page shows the fallback asking the user to email care@rapsap.com.
 const API_URLS = {
-  production: "",
-  staging: "",
+  production: "https://api.rapsap.com/api/v1/mobile/requestAccountDelete",
+  staging: "https://api-stag.rapsap.com/api/v1/mobile/requestAccountDelete",
 };
 const IS_PRODUCTION = ["rapsap.com", "www.rapsap.com"].includes(location.hostname);
 const API_URL = IS_PRODUCTION ? API_URLS.production : API_URLS.staging;
