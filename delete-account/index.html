@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Delete my account | rapsap.</title>
+    <meta name="description" content="Request deletion of your rapsap account and the personal data linked to it." />
+    <meta name="author" content="Rapsap" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="canonical" href="https://www.rapsap.com/delete-account/" />
+    <!-- @include partials/head-icons.html -->
+    <link rel="preload" href="/fonts/Gilroy-ExtraBold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Gilroy-Light.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/delete-account.css" />
+  </head>
+  <body>
+    <header class="da-topbar">
+      <a class="da-back" href="/" aria-label="back to rapsap home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m0 0 7-7m-7 7 7 7" /></svg>
+      </a>
+      <h1>Delete My Account</h1>
+    </header>
+
+    <main class="da-main" id="main">
+      <!-- Form view -->
+      <form class="da-view" id="da-form" novalidate>
+        <section class="da-warning" aria-labelledby="da-warning-title">
+          <h2 id="da-warning-title">Account Deletion Request</h2>
+          <p>This action cannot be undone. Please read carefully before proceeding.</p>
+        </section>
+
+        <section class="da-card" aria-labelledby="da-info-title">
+          <div class="da-card__head">
+            <span class="da-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
+            </span>
+            <h2 id="da-info-title">Important Information</h2>
+          </div>
+          <ul class="da-list">
+            <li><span aria-hidden="true">😢</span>We are sad to see you go!</li>
+            <li><span aria-hidden="true">🗃️</span>You will lose access to all saved information and account data permanently.</li>
+            <li><span aria-hidden="true">📧</span>A confirmation will be sent to your registered email or WhatsApp.</li>
+          </ul>
+        </section>
+
+        <div class="da-field">
+          <label for="da-phone">Registered mobile number</label>
+          <div class="da-phone">
+            <span class="da-phone__code" aria-hidden="true">+91</span>
+            <input
+              id="da-phone"
+              name="phone"
+              type="tel"
+              inputmode="numeric"
+              autocomplete="tel-national"
+              placeholder="10-digit mobile number"
+              aria-describedby="da-phone-error"
+              required
+            />
+          </div>
+          <p class="da-error" id="da-phone-error" hidden>Please enter the 10-digit mobile number linked to your account.</p>
+        </div>
+
+        <div class="da-field">
+          <label for="da-reason">Tell us why you're leaving</label>
+          <textarea id="da-reason" name="reason" rows="5" maxlength="1000" placeholder="Help us improve by sharing your feedback..."></textarea>
+        </div>
+
+        <div class="da-actions">
+          <button type="submit" class="da-btn da-btn--primary">Delete Account</button>
+        </div>
+      </form>
+
+      <!-- Result view (success / failure) -->
+      <section class="da-view da-result" id="da-result" hidden aria-live="polite">
+        <span class="da-result__icon" id="da-result-icon" aria-hidden="true"></span>
+        <h2 id="da-result-title"></h2>
+        <p id="da-result-text"></p>
+        <a class="da-btn da-btn--primary" href="/">Back to rapsap</a>
+      </section>
+    </main>
+
+    <!-- Confirmation bottom sheet -->
+    <div class="da-sheet" id="da-sheet" hidden>
+      <div class="da-sheet__backdrop" data-close></div>
+      <div class="da-sheet__panel" role="alertdialog" aria-modal="true" aria-labelledby="da-sheet-title" aria-describedby="da-sheet-desc">
+        <span class="da-sheet__grip" aria-hidden="true"></span>
+        <div class="da-card__head">
+          <span class="da-card__icon da-card__icon--danger" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4m0 4h.01" /></svg>
+          </span>
+          <h2 id="da-sheet-title">Delete Confirmation</h2>
+        </div>
+        <div id="da-sheet-desc">
+          <p class="da-sheet__lead">Once you delete your account:</p>
+          <ul class="da-bullets">
+            <li>You will not be able to recover data later on.</li>
+            <li>Your account will no longer be accessible on any device.</li>
+          </ul>
+        </div>
+        <button type="button" class="da-btn da-btn--primary" data-close id="da-keep">Keep Account</button>
+        <button type="button" class="da-btn da-btn--danger" id="da-confirm">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" fill="currentColor" /><path d="M12 9v4m0 4h.01" stroke="var(--danger)" /></svg>
+          <span>Delete Anyway</span>
+        </button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/delete-account.js"></script>
+  </body>
+</html>
