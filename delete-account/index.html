@@ -71,10 +71,47 @@
         </div>
       </form>
 
+      <!-- OTP view: shown after the first call sends the code -->
+      <form class="da-view" id="da-otp-form" hidden novalidate>
+        <section class="da-card">
+          <div class="da-card__head">
+            <span class="da-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M11 18.5h2" /></svg>
+            </span>
+            <h2 id="da-otp-title" tabindex="-1">Verify your number</h2>
+          </div>
+          <p class="da-otp__text">
+            We've sent a one-time code to <strong id="da-otp-mobile"></strong> by SMS and WhatsApp. It's valid for 10 minutes.
+          </p>
+          <div class="da-field">
+            <label for="da-otp">Enter OTP</label>
+            <input
+              id="da-otp"
+              class="da-otp__input"
+              name="otp"
+              type="text"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              placeholder="••••••"
+              aria-describedby="da-otp-error"
+              required
+            />
+            <p class="da-error" id="da-otp-error" hidden></p>
+          </div>
+          <div class="da-otp__links">
+            <button type="button" class="da-link" id="da-resend" disabled>Resend OTP</button>
+            <button type="button" class="da-link" id="da-change">Change number</button>
+          </div>
+        </section>
+        <div class="da-actions">
+          <button type="submit" class="da-btn da-btn--danger" id="da-verify">Verify &amp; Delete Account</button>
+        </div>
+      </form>
+
       <!-- Result view (success / failure) -->
       <section class="da-view da-result" id="da-result" hidden aria-live="polite">
         <span class="da-result__icon" id="da-result-icon" aria-hidden="true"></span>
-        <h2 id="da-result-title"></h2>
+        <h2 id="da-result-title" tabindex="-1"></h2>
         <p id="da-result-text"></p>
         <a class="da-btn da-btn--primary" href="/">Back to rapsap</a>
       </section>

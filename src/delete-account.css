@@ -412,3 +412,50 @@ textarea {
     display: none;
   }
 }
+
+/* OTP step */
+.da-otp__text {
+  margin: 0 0 18px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.da-otp__text strong {
+  color: var(--ink);
+  font-weight: 800;
+}
+.da-otp__input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid #d9d9de;
+  border-radius: var(--radius);
+  background: #fff;
+  font-size: 1.5rem;
+  letter-spacing: 0.4em;
+  text-align: center;
+  outline: none;
+}
+.da-otp__input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px #5374f033;
+}
+.da-otp__input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.da-otp__links {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+.da-link {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font-weight: 800;
+  cursor: pointer;
+}
+.da-link:disabled {
+  color: #9a9aa2;
+  cursor: default;
+}
