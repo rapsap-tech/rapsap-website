@@ -53,7 +53,8 @@ async function callApi(body) {
       body: JSON.stringify(body),
     });
     const data = await res.json().catch(() => ({}));
-    const message = typeof data?.message === "string" ? data.message : "";
+    const text = data?.message ?? data?.msg;
+    const message = typeof text === "string" ? text : "";
     // Treat an explicit success/status flag of false as a failure even on HTTP 200
     const flag = data?.success ?? data?.status;
     return { ok: res.ok && flag !== false && flag !== "error", status: res.status, message };
