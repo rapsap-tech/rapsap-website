@@ -15,7 +15,7 @@
   </head>
   <body>
     <header class="da-topbar">
-      <a class="da-back" href="/" aria-label="back to rapsap home">
+      <a class="da-back" id="da-back" href="/" aria-label="back to rapsap home">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m0 0 7-7m-7 7 7 7" /></svg>
       </a>
       <h1>Delete My Account</h1>
@@ -72,40 +72,27 @@
       </form>
 
       <!-- OTP view: shown after the first call sends the code -->
-      <form class="da-view" id="da-otp-form" hidden novalidate>
-        <section class="da-card">
-          <div class="da-card__head">
-            <span class="da-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M11 18.5h2" /></svg>
-            </span>
-            <h2 id="da-otp-title" tabindex="-1">Verify your number</h2>
-          </div>
-          <p class="da-otp__text">
-            We've sent a one-time code to <strong id="da-otp-mobile"></strong> by SMS and WhatsApp. It's valid for 10 minutes.
-          </p>
-          <div class="da-field">
-            <label for="da-otp">Enter OTP</label>
-            <input
-              id="da-otp"
-              class="da-otp__input"
-              name="otp"
-              type="text"
-              inputmode="numeric"
-              autocomplete="one-time-code"
-              placeholder="••••••"
-              aria-describedby="da-otp-error"
-              required
-            />
-            <p class="da-error" id="da-otp-error" hidden></p>
-          </div>
-          <div class="da-otp__links">
-            <button type="button" class="da-link" id="da-resend" disabled>Resend OTP</button>
-            <button type="button" class="da-link" id="da-change">Change number</button>
-          </div>
-        </section>
-        <div class="da-actions">
-          <button type="submit" class="da-btn da-btn--danger" id="da-verify">Verify &amp; Delete Account</button>
+      <form class="da-view da-otp" id="da-otp-form" hidden novalidate>
+        <div>
+          <h2 id="da-otp-title" tabindex="-1">Enter verification code</h2>
+          <p class="da-otp__text">We have sent a code to <strong id="da-otp-mobile"></strong></p>
         </div>
+        <fieldset class="da-otp__boxes" aria-describedby="da-otp-error">
+          <legend class="da-sr">6-digit verification code</legend>
+          <input type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Digit 1 of 6" placeholder="0" />
+          <input type="text" inputmode="numeric" autocomplete="off" aria-label="Digit 2 of 6" placeholder="0" />
+          <input type="text" inputmode="numeric" autocomplete="off" aria-label="Digit 3 of 6" placeholder="0" />
+          <input type="text" inputmode="numeric" autocomplete="off" aria-label="Digit 4 of 6" placeholder="0" />
+          <input type="text" inputmode="numeric" autocomplete="off" aria-label="Digit 5 of 6" placeholder="0" />
+          <input type="text" inputmode="numeric" autocomplete="off" aria-label="Digit 6 of 6" placeholder="0" />
+        </fieldset>
+        <p class="da-error" id="da-otp-error" role="alert" hidden></p>
+        <button type="submit" class="da-btn da-btn--primary" id="da-verify" disabled>Continue</button>
+        <p class="da-otp__resend">
+          Didn't get the OTP?
+          <span id="da-resend-wait">Resend in <span id="da-resend-time">00:45</span></span>
+          <button type="button" class="da-link" id="da-resend" hidden>Resend OTP</button>
+        </p>
       </form>
 
       <!-- Result view (success / failure) -->

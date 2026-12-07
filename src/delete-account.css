@@ -413,49 +413,121 @@ textarea {
   }
 }
 
-/* OTP step */
-.da-otp__text {
-  margin: 0 0 18px;
-  color: var(--muted);
-  line-height: 1.5;
+/* OTP step — styled after the app's "Enter verification code" screen */
+@font-face {
+  font-family: "DM Sans";
+  src: url(/fonts/DMSans-400.woff2) format("woff2");
+  font-weight: 400;
+  font-display: swap;
 }
-.da-otp__text strong {
-  color: var(--ink);
-  font-weight: 800;
+@font-face {
+  font-family: "DM Sans";
+  src: url(/fonts/DMSans-600.woff2) format("woff2");
+  font-weight: 600;
+  font-display: swap;
 }
-.da-otp__input {
-  width: 100%;
-  padding: 14px 16px;
-  border: 1px solid #d9d9de;
-  border-radius: var(--radius);
+body.is-otp {
   background: #fff;
-  font-size: 1.5rem;
-  letter-spacing: 0.4em;
-  text-align: center;
+}
+.da-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.da-otp {
+  gap: 24px;
+  padding-top: 16px;
+  font-family: "DM Sans", system-ui, sans-serif;
+}
+.da-otp h2 {
+  font-family: Gilroy, system-ui, sans-serif;
+  font-size: 1.75rem;
   outline: none;
 }
-.da-otp__input:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px #5374f033;
+.da-otp__text {
+  margin: 6px 0 0;
+  color: #555;
+  font-size: 1.05rem;
 }
-.da-otp__input[aria-invalid="true"] {
+.da-otp__text strong {
+  color: #222;
+  font-weight: 600;
+}
+.da-otp__boxes {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.da-otp__boxes input {
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  max-height: 64px;
+  padding: 0;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  background: #f0f0f0;
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: 1.25rem;
+  text-align: center;
+  caret-color: var(--primary);
+  outline: none;
+}
+.da-otp__boxes input::placeholder {
+  color: #9a9aa0;
+}
+.da-otp__boxes input:focus {
+  border-color: var(--primary);
+  background: #fff;
+}
+.da-otp__boxes[aria-invalid="true"] input {
   border-color: var(--danger);
 }
-.da-otp__links {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 14px;
+.da-otp .da-error {
+  margin-top: -12px;
+}
+.da-otp .da-btn {
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-weight: 600;
+}
+.da-otp .da-btn:disabled {
+  background: #c5c8cc;
+  color: #f1f2f3;
+  opacity: 1;
+  cursor: not-allowed;
+}
+.da-otp .da-btn.is-busy {
+  cursor: progress;
+}
+.da-otp__resend {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 1.05rem;
+  color: #222;
+}
+#da-resend-wait {
+  margin-left: 4px;
+  font-weight: 600;
 }
 .da-link {
-  padding: 6px 0;
+  margin-left: 4px;
+  padding: 4px 0;
   border: 0;
   background: none;
   color: var(--primary);
-  font-weight: 800;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 600;
   cursor: pointer;
 }
 .da-link:disabled {
   color: #9a9aa2;
-  cursor: default;
+  cursor: progress;
 }

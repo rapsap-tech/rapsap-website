@@ -1,17 +1,23 @@
 // /delete-account/ — form → confirmation sheet → OTP → result.
 //
 // One endpoint, called twice (no user_id, so the backend skips the login check for these):
-//   1. { mobile, reason }       → sends an OTP by SMS and WhatsApp, valid for 10 minutes
+//   1. { mobile, reason }       → sends a 6-digit OTP by SMS and WhatsApp, valid for 10 minutes
 //   2. { mobile, reason, otp }  → checks the OTP, then requests deletion of the account for that mobile
 //
-// Set API_URL to the full URL, e.g. "https://api.rapsap.com/api/v1/mobile/requestAccountDelete"
-// (the API must allow CORS from rapsap.com). While it is empty, sending the OTP fails and the page
-// shows the fallback asking the user to email care@rapsap.com.
-const API_URL = "";
+// Fill in both URLs (full URL including /api/v1/mobile/requestAccountDelete). The live site
+// (rapsap.com / www.rapsap.com) uses production; everything else (localhost, Azure preview
+// environments) uses staging. Both APIs must allow CORS from those origins. While a URL is empty,
+// sending the OTP fails and the page shows the fallback asking the user to email care@rapsap.com.
+const API_URLS = {
+  production: "",
+  staging: "",
+};
+const IS_PRODUCTION = ["rapsap.com", "www.rapsap.com"].includes(location.hostname);
+const API_URL = IS_PRODUCTION ? API_URLS.production : API_URLS.staging;
 
-const RESEND_SECONDS = 30;
+const RESEND_SECONDS = 45;
+const OTP_LENGTH = 6;
 const PHONE_RE = /^[6-9]\d{9}$/;
-const OTP_RE = /^\d{4,8}$/;
 
 const $ = (id) => document.getElementById(id);
 const form = $("da-form");
@@ -23,11 +29,13 @@ const sheet = $("da-sheet");
 const keepBtn = $("da-keep");
 const confirmBtn = $("da-confirm");
 const otpForm = $("da-otp-form");
-const otp = $("da-otp");
+const otpBoxes = otpForm.querySelector(".da-otp__boxes");
+const digits = [...otpBoxes.querySelectorAll("input")];
 const otpError = $("da-otp-error");
 const verifyBtn = $("da-verify");
 const resendBtn = $("da-resend");
-const changeBtn = $("da-change");
+const resendWait = $("da-resend-wait");
+const resendTime = $("da-resend-time");
 const result = $("da-result");
 
 let lastFocus = null;
@@ -128,67 +136,131 @@ confirmBtn.addEventListener("click", async () => {
 
 /* ---------- Step 3: OTP ---------- */
 
+const otpValue = () => digits.map((d) => d.value).join("");
+
 function showOtpStep() {
   form.hidden = true;
   result.hidden = true;
   otpForm.hidden = false;
+  document.body.classList.add("is-otp");
+  $("da-back").setAttribute("aria-label", "back to the form");
   $("da-otp-mobile").textContent = `+91 ${pending.mobile}`;
-  otp.value = "";
-  setOtpError("");
+  clearDigits();
   startResendCountdown();
   window.scrollTo({ top: 0 });
-  otp.focus();
+  digits[0].focus();
+}
+
+function backToForm() {
+  clearInterval(resendTimer);
+  otpForm.hidden = true;
+  form.hidden = false;
+  document.body.classList.remove("is-otp");
+  $("da-back").setAttribute("aria-label", "back to rapsap home");
+  phone.focus();
+}
+
+// On the OTP step the top-bar back arrow returns to the form instead of leaving the page
+$("da-back").addEventListener("click", (e) => {
+  if (otpForm.hidden) return;
+  e.preventDefault();
+  backToForm();
+});
+
+function clearDigits() {
+  digits.forEach((d) => (d.value = ""));
+  setOtpError("");
+  updateVerify();
 }
 
 function setOtpError(message) {
   otpError.textContent = message;
   otpError.hidden = !message;
-  otp.setAttribute("aria-invalid", String(Boolean(message)));
+  otpBoxes.setAttribute("aria-invalid", String(Boolean(message)));
 }
+
+function updateVerify() {
+  verifyBtn.disabled = otpValue().length !== OTP_LENGTH || verifyBtn.classList.contains("is-busy");
+}
+
+// Spread typed, pasted or autofilled digits across the boxes from index `from`
+function fillFrom(from, text) {
+  const chars = text.replace(/\D/g, "").slice(0, OTP_LENGTH - from).split("");
+  chars.forEach((c, i) => (digits[from + i].value = c));
+  return Math.min(from + chars.length, OTP_LENGTH - 1);
+}
+
+digits.forEach((box, i) => {
+  box.addEventListener("input", () => {
+    const typed = box.value.replace(/\D/g, "");
+    box.value = "";
+    if (typed) {
+      const next = fillFrom(i, typed);
+      digits[typed.length > 1 ? next : Math.min(i + 1, OTP_LENGTH - 1)].focus();
+    }
+    if (!otpError.hidden) setOtpError("");
+    updateVerify();
+    if (otpValue().length === OTP_LENGTH && document.activeElement === digits[OTP_LENGTH - 1]) verifyBtn.focus();
+  });
+  box.addEventListener("keydown", (e) => {
+    if (e.key === "Backspace" && !box.value && i > 0) {
+      e.preventDefault();
+      digits[i - 1].value = "";
+      digits[i - 1].focus();
+      updateVerify();
+    } else if (e.key === "ArrowLeft" && i > 0) {
+      e.preventDefault();
+      digits[i - 1].focus();
+    } else if (e.key === "ArrowRight" && i < OTP_LENGTH - 1) {
+      e.preventDefault();
+      digits[i + 1].focus();
+    }
+  });
+  box.addEventListener("paste", (e) => {
+    e.preventDefault();
+    digits[fillFrom(i, e.clipboardData.getData("text"))].focus();
+    setOtpError("");
+    updateVerify();
+  });
+  box.addEventListener("focus", () => box.select());
+});
 
 function startResendCountdown() {
   clearInterval(resendTimer);
-  let left = RESEND_SECONDS;
+  const endsAt = Date.now() + RESEND_SECONDS * 1000;
   const tick = () => {
-    resendBtn.disabled = left > 0;
-    resendBtn.textContent = left > 0 ? `Resend OTP in ${left}s` : "Resend OTP";
-    left -= 1;
-    if (left < -1) clearInterval(resendTimer);
+    const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+    resendTime.textContent = `00:${String(left).padStart(2, "0")}`;
+    resendWait.hidden = left === 0;
+    resendBtn.hidden = left > 0;
+    if (left === 0) clearInterval(resendTimer);
   };
   tick();
-  resendTimer = setInterval(tick, 1000);
+  resendTimer = setInterval(tick, 250);
 }
-
-otp.addEventListener("input", () => {
-  otp.value = otp.value.replace(/\D/g, "").slice(0, 8);
-  if (!otpError.hidden) setOtpError("");
-});
 
 otpForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!OTP_RE.test(otp.value)) {
-    setOtpError("Please enter the OTP we sent you.");
-    otp.focus();
-    return;
-  }
-  verifyBtn.disabled = resendBtn.disabled = changeBtn.disabled = true;
+  if (otpValue().length !== OTP_LENGTH) return;
+  verifyBtn.classList.add("is-busy");
+  verifyBtn.disabled = resendBtn.disabled = true;
   verifyBtn.textContent = "Verifying…";
 
-  const res = await callApi({ ...pending, otp: otp.value });
+  const res = await callApi({ ...pending, otp: otpValue() });
 
-  verifyBtn.disabled = changeBtn.disabled = false;
-  verifyBtn.textContent = "Verify & Delete Account";
+  verifyBtn.classList.remove("is-busy");
+  verifyBtn.textContent = "Continue";
+  resendBtn.disabled = false;
 
   if (res.ok) {
     clearInterval(resendTimer);
     showResult(true);
     return;
   }
-  // Leave resend in whatever state its countdown is in
-  if (!resendTimer || resendBtn.textContent === "Resend OTP") resendBtn.disabled = false;
+  updateVerify();
   if (res.status && res.status < 500) {
-    setOtpError(res.message || "That OTP is incorrect or has expired. Check it, or resend a new one.");
-    otp.select();
+    setOtpError(res.message || "That code is incorrect or has expired. Check it, or resend a new one.");
+    digits[OTP_LENGTH - 1].focus();
   } else {
     setOtpError(res.message || "Something went wrong. Please try again.");
   }
@@ -198,24 +270,15 @@ resendBtn.addEventListener("click", async () => {
   resendBtn.disabled = true;
   resendBtn.textContent = "Sending…";
   const res = await callApi(pending);
+  resendBtn.disabled = false;
+  resendBtn.textContent = "Resend OTP";
   if (res.ok) {
-    otp.value = "";
-    setOtpError("");
+    clearDigits();
     startResendCountdown();
-    otp.focus();
+    digits[0].focus();
   } else {
-    resendBtn.disabled = false;
-    resendBtn.textContent = "Resend OTP";
     setOtpError(res.message || "We couldn't resend the OTP. Please try again.");
   }
-});
-
-changeBtn.addEventListener("click", () => {
-  clearInterval(resendTimer);
-  otpForm.hidden = true;
-  form.hidden = false;
-  phone.focus();
-  phone.select();
 });
 
 /* ---------- Result ---------- */
@@ -223,6 +286,8 @@ changeBtn.addEventListener("click", () => {
 function showResult(ok, message = "") {
   form.hidden = true;
   otpForm.hidden = true;
+  document.body.classList.remove("is-otp");
+  $("da-back").setAttribute("aria-label", "back to rapsap home");
   result.hidden = false;
   const icon = $("da-result-icon");
   icon.className = `da-result__icon ${ok ? "is-ok" : "is-error"}`;
